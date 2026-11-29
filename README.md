@@ -6,7 +6,7 @@ An experimental **New Nintendo 3DS** port of *The Legend of Zelda: Twilight Prin
 
 ## Screenshots
 
-| Gameplay | Collection screen |
+| Gameplay | Bottom screen ui also works now!|
 | --- | --- |
 | ![Gameplay on the top screen with the Collection interface below](docs/screenshots/TP3DS-reddit-gameplay.png) | ![Gameplay and the Collection interface showing Link](docs/screenshots/TP3DS-reddit-inventory.png) |
 
