@@ -1,0 +1,194 @@
+# Testing and verification
+
+## Public checks without game data
+
+```sh
+python3 Tools/3ds/check_publication.py
+python3 Tools/3ds/test_public_host.py
+```
+
+The host runner enumerates ten synthetic checks. Its C++ checks use C++20,
+AddressSanitizer and UndefinedBehaviorSanitizer; `disc-pack` and `dump-verifier`
+execute Python tests. It covers disc bounds, I4/IA8 decoding, PICA math,
+boot-stage parsing, bootstrap/controller integration, USA/PAL bundle round trips,
+dump verification and card-permission consumer recovery. Generated binaries and
+fixtures stay in `Build/public-host/`; no original disc is opened.
+
+The packed-dump cases of `dump-verifier` need Python 3.14 or later (the
+standard `compression.zstd` module); older versions report them as skipped.
+CI runs Python 3.14.
+
+Use `--compiler PATH` to choose a host compiler and `--output PATH` to choose
+an output directory. The runner fails on compilation, assertion, sanitizer or
+Python test failure. It records commands and outcomes in `results.json`.
+
+Root GitHub Actions runs the publication checker and these synthetic host checks
+on pushes and pull requests. It has read-only repository permissions. It does
+not build a release, create tags, upload game data or publish binaries.
+It also runs five SDK-independent new-native suites: offline geometry/material
+conversion and native mesh/texture/material bank formats. The complete new
+engine mock suite and ARM/shader checks require the additional prerequisites
+below; they are not implied by the CI job.
+
+## Regional data and GX compatibility checks
+
+The public suite includes synthetic USA/PAL packing and permission-error recovery
+through actual card-controller and file-select methods. Save ownership and
+original DVD/JKR integration have additional host sanitizer checks:
+
+```sh
+python3 Tools/3ds/test_framebuffer_execution.py --suite storage \
+  --output Build/regional-save-check
+python3 Tools/3ds/test_native_archive.py --output Build/regional-archive-check
+```
+
+The save fixture creates disposable data, checks both regions and rejects
+foreign game/maker access while preserving the complete original container.
+The consumer regression additionally verifies that permission denial leaves the
+busy state and reaches a non-formatting terminal error, while matching ownership
+still dispatches the ordinary load path.
+Use new output directories; the storage and renderer-safety runners refuse
+to reuse an existing result directory.
+
+With `clang++`, devkitARM and `DEVKITPRO` pointing at the installed SDK:
+
+```sh
+python3 Tools/3ds/test_gx_pica_material.py --output Build/gx-material-check
+python3 Tools/3ds/test_gx_material_backend.py --output Build/gx-register-check
+python3 Tools/3ds/test_renderer_safety.py --output Build/gx-adapter-check
+python3 Tools/3ds/build_color_lookup_probe.py --build-dir Build/color-lookup-probe
+```
+
+These host checks exercise original material equations, independent raster RGBA,
+buffer-alpha lifetimes, actual SDK register packing and adapter failure paths.
+The default full-color adapter case also checks two lookup resources plus a
+third fog resource without overwriting either color's coordinates.
+
+Run the generated `color-lookup-probe.3dsx` separately on a console or emulator.
+It needs no game data. Its SD directory
+`/3ds/dusklight-color-lookup/run-<tick>/` contains a completion receipt and
+pixel metrics for affine, perspective and byte-atlas inputs. It compares identity,
+fragment products and textured products, verifies subsequent ordinary-state
+restoration, and rejects the incorrect vertex-premultiplication alternative.
+Compilation or the absence of an emulator crash is not a passing GPU result.
+Require `status=pass`, all nine cases, and passing metrics.
+
+The probe validates a nonuniform reference and acquires synchronized readbacks
+on the CPU before filesystem writes; a uniform clear alone cannot detect a
+corrupted readback. Comparisons allow bounded UNORM rounding, not a blanket claim
+of exact GX integer arithmetic or physical PICA behavior.
+
+Use the explicit [compatibility configuration](BUILDING.md#retained-gx-compatibility-renderer)
+for original-game route testing. The native-model renderer default is unchanged.
+
+## New native renderer checks
+
+The new library's host tests are separate from the compatibility host suite
+above. Start with the SDK prerequisites and library build in
+[Native renderer](NATIVE_RENDERER.md#build-and-test). With `clang++`, Python 3.10+
+and the installed libctru enum headers, run:
+
+```sh
+python3 Tools/3ds/test_native_engine.py --output Build/native-engine-host
+python3 Tools/3ds/test_native_model_plan.py --output Build/native-model-plan
+python3 Tools/3ds/test_native_pose.py --output Build/native-pose
+python3 Tools/3ds/test_private_fixture_git.py
+```
+
+The main native runner compiles actual library code with explicit Citro3D
+substitutes under ASan/UBSan. It extracts selected actual game packet, archive,
+palette and camera helper bodies. Generated original-format inputs are synthetic,
+not captured game data. Native resources, instance lifetimes, failure paths,
+retirement, ordered submission and camera contracts are exercised. Add
+`--negative-controls` to the engine or pose runner for their mutation checks.
+
+Each of these additional format/conversion suites takes `--output PATH`:
+
+| Area | Command filename under `Tools/3ds/` |
+| --- | --- |
+| Native mesh bank | `test_native_pack.py` |
+| Native texture bank | `test_native_texture_pack.py` |
+| Native material bank | `test_native_material_pack.py` |
+| Dynamic material parameters | `test_native_material_parameters.py` |
+| Material temporary/buffer rules | `test_native_material_temporaries.py` |
+| Offline original geometry | `test_j3d_native_geometry.py` |
+| Offline original materials | `test_j3d_native_materials.py` |
+| Offline original textures | `test_j3d_native_textures.py` |
+
+The assembled shader ABI checks need a completed native library build:
+
+```sh
+python3 Tools/3ds/test_native_shader.py \
+  --shader-binary Build/public-game/native_scene.shbin \
+  --rigid-binary Build/public-game/native_scene_rigid.shbin \
+  --output Build/native-shader-host
+python3 Tools/3ds/test_native_uv_shader.py \
+  --build-dir Build/public-game --output Build/native-uv-host
+python3 Tools/3ds/test_native_projective_shader.py \
+  --build-dir Build/public-game --output Build/native-projective-host
+```
+
+Shader algebra interpreters and binary ABI inspection do not execute PICA or
+model its float24 precision. Optional compression checks additionally require
+an explicitly pinned, locally supplied codec source; they are not part of the
+SDK-only commands above. No native game rendering, emulator route, physical
+acceptance or speedup follows from these host results.
+
+## Existing research runners
+
+`Tools/3ds/test_*.py` and `Source/platforms/3ds/tests/` preserve the current test
+source. They are not one uniformly runnable public suite. Some older runners
+expect `/opt/devkitpro`, a user-provided disc, fetched public references or
+historical private baselines under `Diagnostics/`. Such tests need those local
+inputs and should not be represented as passing in a clean checkout.
+
+These research runners were brought up to date with the current runtime on
+2026-11-15 and pass on macOS with Apple Clang (ASan/UBSan):
+
+| Runner | Notes |
+| --- | --- |
+| `test_audio_pcm.py --evidence PATH` | NDSP lifecycle, PCM capture and WAV export |
+| `test_gpu_queue_lifecycle.py --output PATH` | GPU queue, GPU guard timeouts and hang records |
+| `test_gx_indexed_geometry.py --output PATH` | Geometry arena, flush and clip-guard contracts |
+| `test_framebuffer_viewport.py --output PATH` | Framebuffer raster-state scope |
+| `test_vertex_decode.py --output PATH` | Vertex decoders, compact records and their caches |
+| `test_depth_retained_probe.py --output PATH` | Developer depth probe on the transfer read-back path |
+| `test_alpha_interval.py --output PATH` | Alpha-interval backend, negative control, command-draw adapter |
+| `test_alpha_interval_ownership.py --output PATH` | Target ownership, guarded copies and clears |
+
+The two alpha-interval runners compile against the libctru 2.7.0 and Citro3D
+1.7.1 sources extracted under `Upstream/extracted/` (not tracked). The depth
+probe and ownership fixtures model transfer-engine read-backs and select them
+with the SD switch `readback-transfer.txt` in their working directory; the
+CPU read-back the game uses by default is compared byte for byte in Azahar
+([ADR 0003](decisions/0003-cpu-readbacks-and-transfer-stops.md)). The
+command-draw adapter cases check the single-texture rigid shader with a host
+model; the multi-texture shader, the default route, has no host model and is
+checked in Azahar.
+
+Do not run every historical `test_*.py` through discovery: several files are
+executable research workflows with different prerequisites and evidence paths.
+The public runner deliberately enumerates reproducible synthetic checks.
+
+## Evidence levels
+
+| Level | Establishes | Does not establish |
+| --- | --- | --- |
+| Publication checks | Tracked-file policy, links and firmware integrity | Code behavior or legal ownership of arbitrary added content |
+| Synthetic host tests | Exercised API contracts under host sanitizers | ARM precision, PICA output or hardware behavior |
+| Native configure/compile/link | Build closure with the selected SDK and flags | Correct boot, playable progression or frame rate |
+| Azahar route tests | The exact visible/input/audio-callback route observed | Physical console timing, speaker output or complete story progression |
+| Physical New3DS checks | Recorded behavior on that model and build | Untested scenes or all-game stability |
+
+## Runtime changes
+
+Keep exact build options, commit, input revision, scene/room, actions and duration.
+Use normal title/new-game progression as well as controlled direct-stage entry.
+Check several locations, menus, cutscenes, transitions, combat and save/reload
+when a shared engine change can affect them. Preserve failing cases and describe
+skipped or blocked gates explicitly.
+
+Compare captures at equivalent frames and game states. A clean process exit,
+zero rejected draws, high assertion count or seeded card is insufficient to
+prove a complete playable route. Physical performance needs physical timing;
+keep emulator observations separate.
