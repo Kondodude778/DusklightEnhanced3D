@@ -1,178 +1,47 @@
-<h1 align="center">DuskLight 3DS</h1>
+# Dusklight 3DS: Twilight Princess
 
-<p align="center">
-  <strong>Twilight Princess. A native New Nintendo 3DS project.</strong><br>
-  Experimental source port based on Dusklight.
-</p>
+An experimental **New Nintendo 3DS** port of *The Legend of Zelda: Twilight Princess*, based on [EstebanPdN's Dusklight 3DS](https://github.com/EstebanPdN/dusklight-3ds). This is a work in progress, not a finished release.
 
-<p align="center">
-  <a href="#project-status">Status</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#documentation">Documentation</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a> ·
-  <a href="#community-and-bug-reports">Community</a>
-</p>
+<p align="center"><a href="https://discord.gg/YJXFtZZeM"><img src="docs/images/discord-official.svg" alt="Join the playtesting Discord" width="166" height="46"></a></p>
 
-<p align="center">
-  <a href="docs/STATUS.md"><img src="docs/badges/status.svg" alt="Status: source only" height="22"></a>
-  <a href="docs/COMPATIBILITY.md"><img src="docs/badges/platform.svg" alt="Target: New Nintendo 3DS" height="22"></a>
-  <a href="docs/STATUS.md"><img src="docs/badges/development.svg" alt="Experimental development" height="22"></a>
-  <a href="docs/legal/THIRD_PARTY_NOTICES.md"><img src="docs/badges/license.svg" alt="Component-specific licenses" height="22"></a>
-</p>
+## Screenshots
 
-<p align="center">
-  <img src="assets/images/logo.png" alt="DuskLight project wordmark" width="760">
-</p>
-
-<p align="center">
-  <a href="https://estebanpdn.github.io/dusklight.html"><img src="docs/images/website.svg" alt="Visit Esteban’s Forge" width="142" height="46"></a>
-  <a href="https://discord.gg/BjbzfRYpV"><img src="docs/images/discord-official.svg" alt="Join our Discord community" width="166" height="46"></a>
-  <!-- <a href="https://ko-fi.com/estebanpdn"><img src="docs/images/kofi.svg" alt="Support EstebanPdN on Ko-fi" width="190" height="46"></a> -->
-  <a href="https://www.patreon.com/c/EstebanPdN"><img src="docs/images/patreon.svg" alt="Support EstebanPdN on Patreon" width="216" height="46"></a>
-</p>
-
-Native **New Nintendo 3DS** port work for *The Legend of Zelda: Twilight Princess*,
-based on [Dusklight](https://github.com/TwilitRealm/dusklight) and the
-[Twilight Princess decompilation](https://github.com/zeldaret/tp).
-
-This project was developed with the help of [OpenAI Codex](https://openai.com/codex/). Learn more about the development process [here](AI_DEVELOPMENT.md).
-
-## About this project
-
-This repository is an experimental continuation based on
-[EstebanPdN/dusklight-3ds](https://github.com/EstebanPdN/dusklight-3ds),
-which is itself based on Dusklight and the Twilight Princess decompilation.
-The component notices credit those projects. This repository was created as a
-new GitHub repository, so its Git history does not contain the upstream commits.
-The local 3DS
-changes add a GX compatibility path, dual-screen menus, SD save support,
-input work, and diagnostic tools. They are not a finished game port.
-
-**Current status:** private CIA builds reach gameplay on a New 3DS, but some
-areas remain slow and unstable. Clawshot texture handling has a candidate fix
-that has not been confirmed on hardware. Gyro aiming and stereoscopic depth
-still need hardware verification and further work. A stable 20, 30, or 60 FPS
-across the game has not been demonstrated. No game data, saves, or CIA is
-included in this source repository. See [verification status](docs/STATUS.md)
-for dated tests and [the native renderer roadmap](docs/NATIVE_RENDERER.md).
-
-## Features
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><strong>Native ARM game integration</strong><br>Original game and JSystem code linked through a dedicated 3DS platform target.</td>
-    <td width="50%" valign="top"><strong>Native PICA200 renderer in development</strong><br>Prepared geometry, shaders, materials and textures submitted directly through Citro3D; whole-game migration remains incomplete.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><strong>3DS platform services</strong><br>Circle Pad and C-Stick mapping, NDSP audio, SD data access and application diagnostics.</td>
-    <td width="50%" valign="top"><strong>Inspectable development</strong><br>Source, synthetic host tests, pinned dependencies and maintained build and architecture guides.</td>
-  </tr>
-</table>
-
-These are implemented development systems, with the validation limits described
-in [Compatibility](docs/COMPATIBILITY.md). The 400×240, 2D, 30 Hz target is a goal;
-sustained 30 FPS on physical hardware has not been established.
-
-## Project status
-
-This repository publishes the current source. **There is no GitHub release,
-prerelease, installation QR or supported end-user download.** Build instructions
-are available for developers in [Building](docs/BUILDING.md). Development builds
-are tested privately on a New 3DS; dated results are in
-[Verification status](docs/STATUS.md).
-
-The port targets **New Nintendo 3DS, New Nintendo 3DS XL and New Nintendo 2DS XL**.
-Old Nintendo 3DS and Old Nintendo 2DS are outside the current target.
-
-A user-supplied **GameCube USA or European/PAL revision 0** game image
-(`GZ2E01` or `GZ2P01`) is required for runtime data preparation. No disc image,
-extracted game data, save or private memory capture is included.
-See [Game data](docs/GAME_DATA.md).
-
-## Documentation
-
-| Guide | Purpose |
+| Gameplay | Collection screen |
 | --- | --- |
-| [Documentation index](docs/README.md) | Start with the guide for your task. |
-| [Repository map](docs/REPOSITORY.md) | Source ownership, directory layout and maintenance rules. |
-| [Building](docs/BUILDING.md) | Toolchain, clean checkout, diagnostic and full integration builds. |
-| [Native renderer](docs/NATIVE_RENDERER.md) | Current implementation, ten-step roadmap, build/test commands and open gates. |
-| [Architecture](docs/ARCHITECTURE.md) | Engine boundary, rendering, audio, storage and lifecycle. |
-| [Compatibility](docs/COMPATIBILITY.md) | Target systems, implemented paths and remaining acceptance gates. |
-| [Game data and controls](docs/GAME_DATA.md) | Local data preparation, SD paths, save format and input mapping. |
-| [Configuration](docs/CONFIGURATION.md) | CMake options, profiles and experiment boundaries. |
-| [Testing](docs/TESTING.md) | Synthetic host checks, target compilation and runtime evidence. |
-| [Diagnostics](docs/DIAGNOSTICS.md) | Local reports, dump verification and useful bug reports. |
-| [Verification status](docs/STATUS.md) | Checks performed for this source publication. |
-| [Source provenance](docs/UPSTREAM.md) | Upstream pins, vendored changes and attribution. |
+| ![Gameplay on the top screen with the Collection interface below](docs/screenshots/TP3DS-reddit-gameplay.png) | ![Gameplay and the Collection interface showing Link](docs/screenshots/TP3DS-reddit-inventory.png) |
 
-## Development
+## Current development features
 
-```sh
-git clone https://github.com/EstebanPdN/dusklight-3ds.git
-cd dusklight-3ds
-python3 Tools/3ds/check_publication.py
-python3 Tools/3ds/test_public_host.py
-```
+- Native New 3DS game executable using the Twilight Princess and Dusklight source.
+- Gameplay on the top screen and a Collection interface on the bottom screen.
+- Item and equipment preview work on the bottom screen, with touch interaction in development builds.
+- Game data loaded from the SD card rather than stored in the CIA.
+- 3DS controls, audio and save-system integration under active testing.
 
-The source and pinned dependencies are included as ordinary files; a recursive
-submodule download is not required. Host checks use Python 3 and a C++20 compiler
-with AddressSanitizer and UndefinedBehaviorSanitizer. A target build also needs
-devkitARM, libctru, Citro3D, CMake and the devkitPro 3DS tools.
+## Known limitations
 
-<details>
-<summary><strong>Build the native integration locally</strong></summary>
+- **Performance is not stable at 20–30 FPS.** Tested Azahar scenes vary widely; some are below 10 FPS. Frame-rate goals are not release claims.
+- Gyro aiming and stereoscopic 3D are experimental and have not been confirmed working on hardware.
+- Graphics, loading zones, menus and save progression need more testing. Please report reproducible bugs.
+- The direct native PICA model renderer is incomplete; current playable builds use a compatibility rendering path.
+- In-game mod downloads are not included.
 
-```sh
-export DEVKITPRO=/opt/devkitpro
-export DEVKITARM="$DEVKITPRO/devkitARM"
-python3 Tools/3ds/build_public.py --profile game
-```
+## Game data and installation
 
-Outputs stay in `Build/public-game/`. Building does not upload anything or create
-a release. See [Building](docs/BUILDING.md) for the diagnostic profile, exact
-configuration, prerequisites and current limitations.
+This repository does **not** include a disc image, extracted game data, saves or a CIA. Use your own compatible GameCube USA (`GZ2E01`) or PAL (`GZ2P01`) revision 0 disc image and follow [the game-data guide](docs/GAME_DATA.md) to create `zelda.twilight`.
 
-</details>
+Place the prepared file at `sd:/3ds/tp3ds/zelda.twilight`. Development CIAs are shared separately for testing. The application reads the game data from that SD path. Keep your disc image and prepared bundle out of GitHub.
 
-## Community and bug reports
+## Building and testing
 
-[Join the project Discord](https://discord.gg/BjbzfRYpV) for discussion and
-[open a GitHub issue](https://github.com/EstebanPdN/dusklight-3ds/issues) for a
-reproducible source problem. Include the commit, build profile, toolchain,
-console or emulator version and concise reproduction steps.
-See [Diagnostics](docs/DIAGNOSTICS.md) before sharing captures.
+See [Building](docs/BUILDING.md), [Testing](docs/TESTING.md) and [Verification status](docs/STATUS.md). The default source build may select the unfinished direct PICA renderer; the playable compatibility target requires `DUSK_PICA_GAME_DRAW=OFF` as described in the building guide.
 
-## Credits
+If you test a build, include your New 3DS model, game region, location, steps to reproduce, and the contents of `sd:/3ds/dusklight/log.txt` with a bug report. Please avoid uploading game data or saves.
 
-- [Twilit Realm and Dusklight contributors](https://github.com/TwilitRealm/dusklight) — upstream reimplementation.
-- [zeldaret/tp](https://github.com/zeldaret/tp) and the GameCube/Wii decompilation community — reconstructed engine and research.
-- [Aurora contributors](https://github.com/encounter/aurora) — GX compatibility and native integration foundations.
-- [devkitPro](https://devkitpro.org/) — devkitARM, libctru and Citro3D.
-- [Cellenseres / OpenDSP](https://github.com/Cellenseres/OpenDSP) — open-source NDSP component.
-- Esteban PDN — New Nintendo 3DS adaptation, project artwork and maintenance, with help from Codex.
-- Nintendo — the original game and its associated names and content.
+## Credits and community
 
-Full dependency scope is in [Third-party notices](docs/legal/THIRD_PARTY_NOTICES.md).
-This is an independent fan project and is not affiliated with or endorsed by
-Nintendo or Twilit Realm. Upstream project links identify the original authors;
-the 3DS adaptation and its development process are maintained independently.
+This is a fork of [EstebanPdN/dusklight-3ds](https://github.com/EstebanPdN/dusklight-3ds), which builds on [Dusklight](https://github.com/TwilitRealm/dusklight) and the [Twilight Princess decompilation](https://github.com/zeldaret/tp). See [source provenance](docs/UPSTREAM.md) and the repository's license notices for component credits.
 
-## License and legal notice
+Development has been AI assisted with OpenAI Codex. Code and build claims still require human review and real hardware testing.
 
-Dusklight and original port contributions follow the upstream
-[CC0 1.0 dedication](LICENSE.md). Dependencies retain their own licenses and
-notices; the root dedication does not relicense them or Nintendo game content.
-See [Third-party notices](docs/legal/THIRD_PARTY_NOTICES.md) and
-[Artwork](docs/images/README.md).
-
----
-
-<p align="center">
-  <a href="https://estebanpdn.github.io/">Esteban’s Forge</a> ·
-  <a href="https://discord.gg/BjbzfRYpV">Discord</a> ·
-  <a href="docs/README.md">Documentation</a> ·
-  <a href="docs/legal/THIRD_PARTY_NOTICES.md">Credits and notices</a><br>
-  <sub>Twilight Princess belongs to Nintendo. This is an independent fan project.</sub>
-</p>
+Want to help playtest? Join the [playtesting Discord](https://discord.gg/YJXFtZZeM).
