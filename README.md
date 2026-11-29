@@ -1,4 +1,4 @@
-# Dusklight 3DS: Twilight Princess
+# Dusklight 3ds Enhanced (Twilight Princess)
 
 An experimental **New Nintendo 3DS** port of *The Legend of Zelda: Twilight Princess*, based on [EstebanPdN's Dusklight 3DS](https://github.com/EstebanPdN/dusklight-3ds). This is a work in progress, not a finished release.
 
